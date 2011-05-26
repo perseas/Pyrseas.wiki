@@ -12,8 +12,6 @@ Unsettled list of ideas on how to move forward, very roughly in potential implem
 
 - Add support for TYPEs (ENUM) /DOMAINs (Pagila sample db)
 
-- Add support for inherited tables (autodoc regression db)
-
-- Add support for other objects:  views, functions, etc.
+- Add support for other objects not in Pagila sample db
 
 - Work on initial release of appgen (CRUD data maintenance)
