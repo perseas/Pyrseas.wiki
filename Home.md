@@ -2,9 +2,9 @@ Welcome to the Pyrseas wiki!
 
 - [Home](http://pyrseas.org/)
 
-- [Download](http://pyrseas.org/docs/install.html)
+- [Download](http://pyrseas.readthedocs.org/en/latest/install.html#downloading)
 
-- [Documentation](http://pyrseas.org/docs)
+- [Documentation](http://pyrseas.readthedocs.org/)
 
 - [Blog](http://pyrseas.wordpress.com/)
 
