@@ -16,6 +16,7 @@ The output from Enhancer will be another yaml file in the format required for in
 Enhancer will support round-tripping: either by processing a *dbtoyaml* output file and converting the generated business logic back to the declarations; or by allowing a *dbtoyaml* output file to be used as it's own input file, and only generating new or changed business logic. Previously generated business logic which has not been changed would be passed through to *yamltodb* unchanged.
 
 Potential Functionality to be implemented by Enhancer includes:
+
 - Denormalizations
 - Audit timestamps
 - History tables
