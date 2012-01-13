@@ -57,7 +57,7 @@ An example of a table containing all the audit columns and using the simplest po
             columns:
             - audit_code
 
-An slightly more complicated example where the column names do not match the [Enhancer](Enhancer) defaults and the correct automation has to specified by name
+An slightly more complicated example where the column names do not match the [Enhancer](Enhancer) defaults and the correct automation has to be specified by name
 
       table audit_examples:
         columns:
