@@ -18,6 +18,6 @@ Enhancer will support round-tripping: either by processing a *dbtoyaml* output f
 Potential Functionality to be implemented by Enhancer includes:
 
 - Denormalizations
-- (Audit Columns)
+- (AuditColumns)
 - History tables
 - Summary tables
