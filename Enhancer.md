@@ -41,6 +41,30 @@ Ideally, dbenhance should be idempotent, i.e., if it's re-run against the exampl
 
 > [jmafc] End
 
+> [rhunwicks] 
+I agree that idempotent is good.
+
+My personal preference is for *dbenhance* to produce an input file for *yamltodb*, i.e. for it to be used serially rather than in parallel. My reasoning is:
+
+* If *yamltodb* is already idempotent then if *dbenhance* produces the yaml file that represents the correct database state, then *dbenhance* will also be idempotent
+* Similarly, if *dbenhance* is going to generate SQL DDL then it will have a large amount of code reuse from *yamltodb* to compare the input file to the database and generate ALTER ADD DROP statements as required. I guess that we would need to separate much of this functionality into a library that would be used by both tools. On the other hand, if *dbenhance* generates a *yamltodb* input file then *yamltodb* and *dbtoyaml* can remain unaltered without needing to duplicate code
+* I have a strong preference for a single definition file. I recognize that this is just a preference, probably the result of my many years doing "model driven development" using Oracle Designer. I like the idea of having a single definition for a table that tells me what columns it contains, and also what business logic it obeys. If I have separate input files for the table structure and the business logic I am concerned that users will:
+    * look at the structure without realizing what additional columns there might be, e.g. audit columns
+    * more importantly, there might be some columns defined in the structure that are subject to business logic that is not obvious - for example if we automate the denormalization of a grandparent primary key into a child table then my instinct is to show the column in the structure, but then I would want to know by looking at its yaml definition that it will be automated. Another example, which we haven't discussed yet is, is forcing a particular column to contain only upper or lowercase text. I know we can set a check constraint to make sure the data is valid, but we might also want to allow the user to enter the text as they prefer, but convert it internally before saving it.
+    * similarly, I am worried that looking at the *dbenhance* file without the structure of the table to provide context will be less meaningful: for example, say we have a requirement that tables containing credit card numbers are always fully audited - then if I see the audit requirement in a separate file without being to seeing the credit_card column in the table, then I might not remember why it is there. I could add a comment to the *dbenhance* yaml file, but to some extent yaml is supposed to be self-documenting.
+* I am less concerned about storing the configuration data in a separate, possibly non-yaml, file. I can see the reasons for separating it, although personally I would rather have it all in one, so that:
+    * I can see the business logic definition and easily see how it will be implemented, without having to open a separate file
+    * if we allow named *audit* sections, for example, then the business logic definition will be meaningless without the corresponding *audit* config section
+    * I want the config to be version-controlled alongside the database definition
+    * I don't want to take the chance that someone alters the config in a shared file to meet a requirement on another database and consequently changes all the business logic in MY database, e.g. dropping a load of audit columns
+* I haven't thought it through completely, but instinctively it seems like separate files will make round tripping more difficult. If I have a separate structure file and logic file and I want to make a change in the database and then pull that back into version control using *dbtoyaml* I will suddenly have all the *dbenhance* functions and triggers in my structure config file, unless I have some mechanism for identifying them and ignoring them. If I don't remove them I could end up in a situation where doing a *yamltodb* to add a new table with no business logic cause the existing logic to be changed, because an old version of the functions and triggers is generated into the database.
+
+Do you have any thoughts about my more detailed reasons, and/or want to explain your preferred approach in more detail? I recognize that ultimately it's your decision.
+
+Note that I don't know/mind whether I want *dbenhance* to actually produce the intermediate file on disk, or just produce it on standard output so it can be piped into *yamltodb*, or even just consume the *yamltodb* classes internally. I guess some users will want to see, save and maybe edit the intermediate file, while others will just want the DDL. 
+
+> [rhunwicks] End
+
 Enhancer will support round-tripping: either by processing a *dbtoyaml* output file and converting the generated business logic back to the declarations; or by allowing a *dbtoyaml* output file to be used as its own input file, and only generating new or changed business logic. Previously generated business logic which has not been changed would be passed through to *yamltodb* unchanged.
 
 Potential Functionality to be implemented by Enhancer includes:
