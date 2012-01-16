@@ -201,7 +201,7 @@ schema example_schema:
         type: character varying(30)
     - created_date_time:
         not_null: true
-        type: timestamp without time zone
+        type: timestamp with time zone
     - created_by_ip:
         not_null: true
         type: inet
@@ -210,7 +210,7 @@ schema example_schema:
         type: character varying(30)
     - modified_date_time:
         not_null: true
-        type: timestamp without time zone
+        type: timestamp with time zone
     - modified_by_ip:
         not_null: true
         type: inet
@@ -237,7 +237,7 @@ schema example_schema:
         type: character varying(40)
     - modified_date_time:
         not_null: true
-        type: timestamp without time zone
+        type: timestamp with time zone
     primary_key:
       audit_examples_pkey:
         access_method: btree
