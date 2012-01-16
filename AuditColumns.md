@@ -9,7 +9,7 @@
 
 The *Created* columns will be set automatically on INSERT, and will be set to the OLD value on an update so they cannot be altered by the session user.
 
-The *Modified * columns will be set automatically on INSERT and UPDATE so they cannot be set by the session user.
+The *Modified* columns will be set automatically on INSERT and UPDATE so they cannot be set by the session user.
 
 The *User* columns will use a function to get the name of the user to insert. By default this function will return *SESSION_USER*, but the developer can override this function (or use a different function) as required; for example to return the user's application login for a web application that uses the a single database user to connect to the database.
 
