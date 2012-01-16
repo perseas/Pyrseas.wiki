@@ -23,7 +23,7 @@ The default configuration for an audited table is to set the user and timestamp 
 
 Therefore the simplest example:
 
-    schema: example_schema
+    schema example_schema:
       table audit_examples:
         audited: true
         columns:
@@ -33,6 +33,8 @@ Therefore the simplest example:
         - audit_name:
             not_null: true
             type: character varying(40)
+
+> [jmafc] As mentioned in [Enhancer](Enhancer), I'd get rid of the columns as these would come either from the database or input db spec.
 
 Will generate a database table with 4 extra columns, where those columns are maintained automatically and cannot be set by the session user:
 
@@ -71,7 +73,7 @@ A more complicated example with an *audit* configuration specifying the columns 
               not_null: true
               type: inet
               auto: modified_by_ip_address
-    schema: example_schema
+    schema example_schema:
       table audit_examples:
         audited: true
         columns:
@@ -86,6 +88,20 @@ A more complicated example with an *audit* configuration specifying the columns 
             access_method: btree
             columns:
             - audit_code
+
+> [jmafc] I'd prefer to use the Pyrseas "official" name as the element name in the columns list, and have the locally adopted name as an attribute, e.g.,
+
+```yaml
+          columns:
+          - created_by_user:
+              name: created_by
+              not_null: true
+              type: character varying(63)
+          - created_timestamp:
+              name: created_date_time
+              not_null: true
+              type: timestamp with time zone
+```
 
 A final example with a multiple *audit* configurations:
 
@@ -123,7 +139,7 @@ A final example with a multiple *audit* configurations:
               not_null: true
               type: character varying(15)
               auto: modified_by_ip_address
-    schema: example_schema
+    schema example_schema:
       table audit_examples:
         audited: full
         columns:
