@@ -185,7 +185,7 @@ BEGIN
     NEW.created_by_user := get_audit_user();
     NEW.created_by_ip_address := get_audit_ip_address();
   ELSIF TG_OP = 'UPDATE' THEN
-    NEW.created_timestamp := OLD.created_date_time;
+    NEW.created_timestamp := OLD.created_timestamp;
     NEW.created_by_user := OLD.created_by_user;
     NEW.created_by_ip_address := OLD.created_by_ip_address;
   END IF;
