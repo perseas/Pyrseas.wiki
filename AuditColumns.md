@@ -15,9 +15,9 @@ The *User* columns will use a function to get the name of the user to insert. By
 
 The *IP Address* columns will use a function to get the IP Address to insert. By default this function will return *inet_client_addr()*, but the developer can override this function (or use a different function) as required; for example to return the end users' IP address as reported by the web server for a web application behind a reverse proxy.
 
-The input yaml file will optionally contain one or more *audit_columns* config sections specifying what audit columns are required and what their names are. 
+The input yaml file will optionally contain one or more *audit* config sections specifying what audit columns are required and what their names are. 
 
-A table can be marked as audited in the yaml file: if the yaml file contains no *audit_columns* configuration then a default configuration will be generated; if the yaml file contains a single *audit_columns* configuration then that configuration will be used; if the yaml file contains multiple configurations then the configuration to be used must be specified, or an exception is raised.
+A table can be marked as audited in the yaml file: if the yaml file contains no *audit* configuration then a default configuration will be generated; if the yaml file contains a single *audit* configuration then that configuration will be used; if the yaml file contains multiple configurations then the configuration to be used must be specified, or an exception is raised.
 
 The default configuration for an audited table is to set the user and timestamp audit columns, but not the IP address ones (because they are generally less useful):
 
@@ -41,10 +41,10 @@ Will generate a database table with 4 extra columns, where those columns are mai
 - modified_by_user
 - modified_timestamp
 
-A more complicated example with an *audit_columns* configuration specifying the columns required:
+A more complicated example with an *audit* configuration specifying the columns required:
 
     config:
-      audit_columns:
+      audit:
       - default:
           columns:
           - created_by:
@@ -87,10 +87,10 @@ A more complicated example with an *audit_columns* configuration specifying the 
             columns:
             - audit_code
 
-A final example with a multiple *audit_columns* configurations:
+A final example with a multiple *audit* configurations:
 
     config:
-      audit_columns:
+      audit:
       - last_modified_only:
           columns:
           - modified_date_time:
@@ -154,4 +154,3 @@ A final example with a multiple *audit_columns* configurations:
             - simple_code
 
 Note [Enhancer](Enhancer) will attempt to cast the calculated value for the column to the datatype specified, e.g. *inet* to *character varying(15)*. Note that this will fail for an IPv6 address, which is not [Enhancer](Enhancer)'s fault or problem!
-
