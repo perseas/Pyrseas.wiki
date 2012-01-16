@@ -73,3 +73,5 @@ Potential Functionality to be implemented by Enhancer includes:
 - [Audit Columns](AuditColumns)
 - History tables
 - Summary tables
+
+Enhancer will offer [configuration options](Enhancer Configuration) to allow the naming conventions for generated functions and triggers to be customized, and to control what user owns the generated objects.
