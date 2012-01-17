@@ -19,6 +19,8 @@ Dbenhance will accept two or three arguments.  The first is a database name.  Th
 
 `dbenhance (dbname | dbname.yaml) enhance.yaml --config config.file`
 
+> [rhunwicks] If you are going to allow the arguments for the schema and the enhancements to both be yaml files, would it be a lot of extra work to support a single argument version that references a combined yaml file?
+
 Simple use case:  start off with a database with a film table as [here](http://pyrseas.wordpress.com/2011/08/23/audit-trails/). Assume for simplicity sake that "audit_trails: true" means only adding the "last_update" column as in the post.  Then the enhance.yaml file would just consist of:
 
 ```yaml
