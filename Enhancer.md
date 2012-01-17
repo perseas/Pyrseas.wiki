@@ -15,11 +15,11 @@ The output from Enhancer will be another yaml file in the format required for in
 
 > [jmafc] I envisioned something somewhat different, namely:
 
-Dbenhance will accept two or three arguments.  The first is a current database spec.  This could be either in the form of a database name, or the output of a *dbtoyaml* (I haven't decided whether one is preferable to the other or whether we should support both).  The second argument would be a hand-coded YAML file containing the desired enhancements.  The third input would be an optional configuration file.  Proposed syntax:
+Dbenhance will accept two or three arguments.  The first is a database name.  The second argument would be a hand-coded YAML file containing the desired enhancements.  The third input would be an optional configuration file.  Proposed syntax:
 
 `dbenhance (dbname | dbname.yaml) enhance.yaml --config config.file`
 
-Dbenhance would output SQL statements, like *yamltodb* does.  Simple use case:  start off with a database with a film table as [here](http://pyrseas.wordpress.com/2011/08/23/audit-trails/). Assume for simplicity sake that "audit_trails: true" means only adding the "last_update" column as in the post.  Then the enhance.yaml file would just consist of:
+Simple use case:  start off with a database with a film table as [here](http://pyrseas.wordpress.com/2011/08/23/audit-trails/). Assume for simplicity sake that "audit_trails: true" means only adding the "last_update" column as in the post.  Then the enhance.yaml file would just consist of:
 
 ```yaml
 schema public:
@@ -27,17 +27,11 @@ schema public:
      audit_trails: true
 ```
 
-Then dbenhance would output something like this:
-
-```sql
-ALTER TABLE film ADD COLUMN last_update timestamp with time zone NOT NULL DEFAULT now();
-CREATE OR REPLACE FUNCTION last_updated() ...;
-CREATE TRIGGER last_updated ...;
-```
+Dbenhance will then output the YAML spec as seen in the post above. This can then be input to yamltodb.
 
 Although the configuration could be an intro part of enhance.yaml, I think you'd want to use it multiple times, across databases or projects. I'm also undecided as to whether YAML is the best format for the config file.
 
-Ideally, dbenhance should be idempotent, i.e., if it's re-run against the example database above, it should not regenerate the statements since it will see the table is already "audited." OTOH, if the config file now says that in addition to a timestamp, we also need a username, then it would generate the statements to add just that.
+Ideally, dbenhance should be idempotent, i.e., if it's re-run against the example database above, it should not regenerate the spec since it will see the table is already "audited." OTOH, if the config file now says that in addition to a timestamp, we also need a username, then it would add that.
 
 > [jmafc] End
 
@@ -48,6 +42,9 @@ My personal preference is for *dbenhance* to produce an input file for *yamltodb
 
 * If *yamltodb* is already idempotent then if *dbenhance* produces the yaml file that represents the correct database state, then *dbenhance* will also be idempotent
 * Similarly, if *dbenhance* is going to generate SQL DDL then it will have a large amount of code reuse from *yamltodb* to compare the input file to the database and generate ALTER ADD DROP statements as required. I guess that we would need to separate much of this functionality into a library that would be used by both tools. On the other hand, if *dbenhance* generates a *yamltodb* input file then *yamltodb* and *dbtoyaml* can remain unaltered without needing to duplicate code
+
+> [jmafc] I've convinced myself that YAML output is the way to go, not because of the code reuse (which wouldn't be a problem) but because generating SQL requires being aware of inter-object dependencies (something that yamltodb already handles).
+
 * I have a strong preference for a single definition file. I recognize that this is just a preference, probably the result of my many years doing "model driven development" using Oracle Designer. I like the idea of having a single definition for a table that tells me what columns it contains, and also what business logic it obeys. If I have separate input files for the table structure and the business logic I am concerned that users will:
     * look at the structure without realizing what additional columns there might be, e.g. audit columns
     * more importantly, there might be some columns defined in the structure that are subject to business logic that is not obvious - for example if we automate the denormalization of a grandparent primary key into a child table then my instinct is to show the column in the structure, but then I would want to know by looking at its yaml definition that it will be automated. Another example, which we haven't discussed yet is, is forcing a particular column to contain only upper or lowercase text. I know we can set a check constraint to make sure the data is valid, but we might also want to allow the user to enter the text as they prefer, but convert it internally before saving it.
@@ -60,6 +57,8 @@ My personal preference is for *dbenhance* to produce an input file for *yamltodb
 * I haven't thought it through completely, but instinctively it seems like separate files will make round tripping more difficult. If I have a separate structure file and logic file and I want to make a change in the database and then pull that back into version control using *dbtoyaml* I will suddenly have all the *dbenhance* functions and triggers in my structure config file, unless I have some mechanism for identifying them and ignoring them. If I don't remove them I could end up in a situation where doing a *yamltodb* to add a new table with no business logic cause the existing logic to be changed, because an old version of the functions and triggers is generated into the database.
 
 Do you have any thoughts about my more detailed reasons, and/or want to explain your preferred approach in more detail? I recognize that ultimately it's your decision.
+
+> [jmafc] I'll be posting a prototype man page in a dbenhance branch here on GitHub, and will work on a small proof-of-concept dbenhance.py.
 
 Note that I don't know/mind whether I want *dbenhance* to actually produce the intermediate file on disk, or just produce it on standard output so it can be piped into *yamltodb*, or even just consume the *yamltodb* classes internally. I guess some users will want to see, save and maybe edit the intermediate file, while others will just want the DDL. 
 
