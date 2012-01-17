@@ -6,7 +6,7 @@ There is a case for extending Pyrseas based on the following hypothesis:
 
 * It is better to enforce data integrity as close to the database as possible
 * It is better to use native Postgresql functionality where possible, e.g. domains, enums, foreign key and check constraints
-* Some common data integrity and business logic requirements cannot be enforced in the database without code, e.g. denormalisations, rollups, audit timestamps and journal/history tables
+* Some common data integrity and business logic requirements cannot be enforced in the database without code, e.g. denormalizations (including copies, aggregates and calculations), audit columns and journal/history tables
 * These things are frequently not implemented in the database because it is not considered cost-effective
 * If these things could be implemented declaratively then it would be cost-effective to implement them in the database, and the data would be better protected as a result, and both the developer and the DBA would sleep better at night.
 
@@ -70,9 +70,8 @@ Enhancer will support round-tripping: either by processing a *dbtoyaml* output f
 
 Potential Functionality to be implemented by Enhancer includes:
 
-- Denormalizations
+- [Denormalizations](Enhancer Denormalizations)
 - [Audit Columns](AuditColumns)
-- History tables
-- Summary tables
+- History/Journal Tables
 
 Enhancer will offer [configuration options](Enhancer Configuration) to allow the naming conventions for generated functions and triggers to be customized, and to control what user owns the generated objects.
