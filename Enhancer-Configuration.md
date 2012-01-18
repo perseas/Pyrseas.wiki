@@ -25,3 +25,29 @@ By default, trigger names will incorporate the name of the table they maintain. 
         audited: true
 
 Would generate a trigger *cst_NN_audit* instead of *example_customers_NN_audit*. The NN is a two digit number used to control the trigger firing order.
+
+[jmafc] This is my initial pyrseas.cfg file:
+
+```yaml
+enhancer:
+  audit_columns default:
+    table __table__:
+      columns:
+      - modified_timestamp:
+          name: modified_timestamp
+          not_null: true
+          type: timestamp with time zone
+      triggers:
+        __table__20_aud_dflt:
+        events:
+        - update
+        level: row
+        procedure: aud_dflt
+        timing: before
+    function aud_dflt:
+      language: plpgsql
+      returns: trigger
+      source: "\nBEGIN\n    NEW.__modified_timestamp__ = CURRENT_TIMESTAMP;\n    RETURN NEW;\n\      END "
+```
+
+The first line is so that the config file can be used for other Pyrseas utilities (e.g., dbappgen).  Each supported feature will follow as *feature_name* default.  User-defined config files can use the same format with a name other than default. We may also provide other standard features such as last_modified_only. Each feature will be followed by template definitions of YAML to be added to the existing schema. In the above example, the string \__table__ will be replaced by the current table name.  I'm amenable to other template syntax for such variables, e.g., Django/Jinja {{ table }}, $table.  In the source code for the function, \__modified_timestamp__ is a stand-in for the name of the column.
