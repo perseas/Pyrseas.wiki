@@ -51,3 +51,64 @@ enhancer:
 ```
 
 The first line is so that the config file can be used for other Pyrseas utilities (e.g., dbappgen).  Each supported feature will follow as *feature_name* default.  User-defined config files can use the same format with a name other than default. We may also provide other standard features such as last_modified_only. Each feature will be followed by template definitions of YAML to be added to the existing schema. In the above example, the string \__table__ will be replaced by the current table name.  I'm amenable to other template syntax for such variables, e.g., Django/Jinja {{ table }}, $table.  In the source code for the function, \__modified_timestamp__ is a stand-in for the name of the column.
+
+In starting to implement the POC version, instead of defining the configuration in a separate pyrseas.cfg file, I defined the configuration in audit.py, as follows:
+
+```python
+AUD_DFLT_FUNC = """
+BEGIN
+    NEW.__modified_timestamp__ = CURRENT_TIMESTAMP;
+    NEW.__modified_by_user__ = CURRENT_USER;
+    RETURN NEW;
+END"""
+
+AUD_MOD_TS_FUNC = """
+BEGIN
+    NEW.__modified_timestamp__ = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END"""
+
+AUDIT_COLUMNS = {
+    'audit_columns default': {
+        'table __table__': {
+            'columns': [
+                {'modified_timestamp': {
+                        'name': 'modified_timestamp',
+                        'not_null': True,
+                        'type': 'timestamp with time zone'},
+                 'modified_by_user': {
+                        'name': 'modified_by_user',
+                        'not_null': True,
+                        'type': 'character varying(63)'}}],
+            'triggers': {
+                '__table__20_aud_dflt': {
+                    'events': ['update'],
+                    'level': 'row',
+                    'procedure': 'aud_dflt',
+                    'timing': 'before'}}},
+        'function aud_dflt': {
+            'language': 'plpgsql',
+            'returns': 'trigger',
+            'security_definer': True,
+            'source': AUD_DFLT_FUNC}},
+    'audit_columns modified_ts_only': {
+        'table __table__': {
+            'columns': [
+                {'modified_timestamp': {
+                        'name': 'modified_timestamp',
+                        'not_null': True,
+                        'type': 'timestamp with time zone'}}],
+            'triggers': {
+                '__table__20_aud_dflt': {
+                    'events': ['update'],
+                    'level': 'row',
+                    'procedure': 'aud_mod_ts',
+                    'timing': 'before'}}},
+        'function aud_mod_ts': {
+            'language': 'plpgsql',
+            'returns': 'trigger',
+            'security_definer': True,
+            'source': AUD_MOD_TS_FUNC}}}
+```
+
+For distribution, it would be simple to use the Python yaml library to output a consolidated file in YAML format.  There's quite a bit of redundancy in the configuration spec and I'm wondering what we could to make it less repetitive.
