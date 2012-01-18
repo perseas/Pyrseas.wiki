@@ -26,6 +26,32 @@ table t1:
 
 Tutorial D also has a SUMMARIZE operator which would be suitable for the aggregates.
 
+> [rhunwicks] 
+
+> I'd be inclined to :
+
+```yaml
+table t1:
+  columns:
+  - gmwt:
+    extend_expression: __weight__ * 454
+```
+
+> The advantage of keeping the *columns* schema structure rather than creating a new *extend columns* is that round-tripping will work better. I.e. I think some users will want to make changes to the database, run *dbtoyaml* and still end up with a file that they can use. It will be harder for them to keep track of what has changed if a column moves from *extend columns* to *columns*.
+
+> I also think we might want some way of referring to columns, hence the __ delimiters. I'm not as knowledgeable about Codd and Date and relational theory as I'd like, but I know from experience that the value you want to store might not be derived from the other attributes in the tuple. For example:
+
+```yaml
+table t1:
+  columns:
+  - change_at_last_measurement:
+    extend_expression: NEW.item_value - OLD.item_value
+```
+
+> If we push the text from *extend_expression* straight into the trigger function, then we require the user to create expressions using the NEW and OLD record variables. If we want to work at a higher level we either need to search the string for tokens matching column names but not preceded by (case-insensitive) NEW or OLD - which I think is probably tricky - or we need some way of identifying columns so what we can replace *__item_value__* with *NEW.item_value* in the normal case.
+
+> The Oracle systems I have built with this functionality had other internal variables in the trigger code that we sometimes needed to reference too. Mostly this was to do with creating tables of records to allow business rules to be enforced at the end of the transaction, but until I get working trigger for the two-way denormalization running I don't know if we'll need something similar in Postgresql
+
 > [rhunwicks] Should we allow aggregates created with CREATE AGGREGATE, or should we limit it to SQL standard ones?
 
 A simple example of a copy denormalization, where the value of *parent_other_column* is copied from *parent_table.other_column* into *child_table* using the *child_parent_fk* foreign key:
