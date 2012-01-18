@@ -6,6 +6,26 @@ The denormalizations fall into three categories:
 - Column values aggregated from a child table to a parent table via a specific foreign key and aggregate
 - Column values calculated from other columns in the table
 
+> [jmafc] For the last item, I'd prefer to use C.J. Date's terminology, In Tutorial D syntax, the computed value is specified with EXTEND. The BNF is:
+
+    <extend> ::= EXTEND <relation_exp> ADD ( <extend add commalist> )
+    <extend add> ::- <exp> AS <attribute_name>
+
+An example given by Date is:
+
+    EXTEND P ADD ( WEIGHT * 454 ) AS GMWT
+
+In terms of the YAML file, this could be specified as
+
+```yaml
+table t1:
+  extend columns:
+  - gmwt:
+    expression: weight * 454
+```
+
+Tutorial D also has a SUMMARIZE operator which would be suitable for the aggregates.
+
 > [rhunwicks] Should we allow aggregates created with CREATE AGGREGATE, or should we limit it to SQL standard ones?
 
 A simple example of a copy denormalization, where the value of *parent_other_column* is copied from *parent_table.other_column* into *child_table* using the *child_parent_fk* foreign key:
