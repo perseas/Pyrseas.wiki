@@ -1,4 +1,4 @@
-[Enhancer](Enhancer) will be able to generate various denormalizations that are maintained automatically and cannot be altered by the session user.
+[Extender](Extender) will be able to generate various denormalizations that are maintained automatically and cannot be altered by the session user.
 
 The denormalizations fall into three categories:
 
@@ -98,11 +98,11 @@ schema example_schema:
 
 > [rhunwicks] Start
 
-> This example is one where I am much more comfortable with a single yaml definition covering both schema and business logic. I can't instinctively see where you can split it out without making the enhance.yaml completely dependent on the schema.yaml - the denormalization has to specify the foreign key to use, and if it specified in a separate file I think we will make it harder for the user, who will eventually put the spell the foreign key incorrectly and have to debug it, or worse specify the wrong foreign key entirely and not realize it - not very likely but not unheard of where there are two foreign keys to the same parent table.
+> This example is one where I am much more comfortable with a single yaml definition covering both schema and business logic. I can't instinctively see where you can split it out without making the extend.yaml completely dependent on the schema.yaml - the denormalization has to specify the foreign key to use, and if it specified in a separate file I think we will make it harder for the user, who will eventually put the spell the foreign key incorrectly and have to debug it, or worse specify the wrong foreign key entirely and not realize it - not very likely but not unheard of where there are two foreign keys to the same parent table.
 
 > That said, I created a separate yaml example here in case you want to include it or use it to replace the example above.
 
-This example can also be done using separate schema and enhancement definition files:
+This example can also be done using separate schema and extension definition files:
 
 schema.yaml
 
@@ -143,7 +143,7 @@ schema example_schema:
         - child_id
 ```
 
-enhance.yaml
+extend.yaml
 
 ```yaml
 schema example_schema:
@@ -155,7 +155,7 @@ schema example_schema:
             column: other_column
 ```
 
-> We could also exclude *parent_other_column* from schema.yaml completely and just define it in enhance.yaml, but I think that in many cases (i.e. mine :-) ) the column will already exist in the schema definition because it is currently being maintained by a hand-coded trigger or application code. I also think that this will make it harder for the user to understand what is going on - i.e. if they know the column is supposed to be in the database they will expect to see it in the schema.yaml file.
+> We could also exclude *parent_other_column* from schema.yaml completely and just define it in extend.yaml, but I think that in many cases (i.e. mine :-) ) the column will already exist in the schema definition because it is currently being maintained by a hand-coded trigger or application code. I also think that this will make it harder for the user to understand what is going on - i.e. if they know the column is supposed to be in the database they will expect to see it in the schema.yaml file.
 
 > Alternatively we could define the denormalization on the parent table by specifying what tables to copy it to and which column in those tables should receive the denormalized value, but I think this will be more confusing and error prone - if I add a new table and want it to include a denormalized value it is easier for me to define it while I am defining the new table, and know what the foreign is called, etc. rather than have to navigate to a completely different part of a potentially very large file to add the definition to the column in the parent table
  
@@ -190,7 +190,7 @@ schema example_schema:
 
 > [rhunwicks] Start
 
-This example can also be done using separate schema and enhancement definition files:
+This example can also be done using separate schema and extension definition files:
 
 schema.yaml
 
@@ -211,7 +211,7 @@ schema example_schema:
         - parent_id
 ```
 
-enhance.yaml
+extend.yaml
 
 ```yaml
 schema example_schema:
@@ -227,7 +227,7 @@ schema example_schema:
             aggregate: sum
 ```
 
-> As before you could exclude the *parent_aggregate* column from schema.yaml and define the type in the enhance.yaml, but I think it should be defined in the schema.yaml for the same reasons I gave for the *copied_from* example.
+> As before you could exclude the *parent_aggregate* column from schema.yaml and define the type in the extend.yaml, but I think it should be defined in the schema.yaml for the same reasons I gave for the *copied_from* example.
 
 > Similarly, you could define the aggregate on the column in the child table by specifying which column in which parent table should receive the aggregate, but I think that it is more intuitive to define it on the table that is receiving the value. After all, if I want to know where a column value is coming I will start by looking at the definition for that table, rather than searching the whole file for that column name to find the place where it is defined against a child table
 
@@ -266,7 +266,7 @@ schema example_schema:
 
 > [rhunwicks] Start
 
-This example can also be done using separate schema and enhancement definition files:
+This example can also be done using separate schema and extension definition files:
 
 schema.yaml
 
@@ -296,7 +296,7 @@ schema example_schema:
         - item_no
 ```
 
-enhance.yaml
+extend.yaml
 
 ```yaml
 schema example_schema:
@@ -306,9 +306,9 @@ schema example_schema:
         calculated_from: {item_price} * {qty}
 ```
 
-> As before you could exclude the *total_value* column from schema.yaml and define the type in the enhance.yaml, but I think it should be defined in the schema.yaml for the same reasons I gave for the *copied_from* example.
+> As before you could exclude the *total_value* column from schema.yaml and define the type in the extend.yaml, but I think it should be defined in the schema.yaml for the same reasons I gave for the *copied_from* example.
 
-> We need to decide how you declare the calculation such that dbenhance can get the sql correct. Two obvious answers either a delimiter that indicates which tokens in the calculation are column names (as above), or a straight piece of SQL, e.g. `NEW.item_price * NEW.qty`
+> We need to decide how you declare the calculation such that dbextend can get the sql correct. Two obvious answers either a delimiter that indicates which tokens in the calculation are column names (as above), or a straight piece of SQL, e.g. `NEW.item_price * NEW.qty`
 
 > [rhunwicks] End
 
