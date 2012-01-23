@@ -77,3 +77,5 @@ Potential Functionality to be implemented by Extender includes:
 - History/Journal Tables
 
 Extender will offer [configuration options](Extender Configuration) to allow the naming conventions for generated functions and triggers to be customized, and to control what user owns the generated objects.
+
+The [Audit Column](AuditColumns) and History Table functionality will require additional functions to support [session variables](Extender Session Variables).
