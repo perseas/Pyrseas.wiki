@@ -256,19 +256,25 @@ CREATE OR REPLACE FUNCTION example_schema.get_audit_user()
   RETURNS character varying AS
 $BODY$
 BEGIN
-  RETURN CURRENT_USER;
+  RETURN COALESCE(get_session_variable('audit_user', NULL), SESSION_USER);
 END;
 $BODY$
-  LANGUAGE 'plpgsql';
+  LANGUAGE 'plpgsql' VOLATILE SECURITY DEFINER
+  COST 100;
+ALTER FUNCTION example_schema.get_audit_user() SET search_path=example_schema, pg_temp;
+REVOKE EXECUTE ON FUNCTION example_schema.get_audit_user() FROM public;
 
 CREATE OR REPLACE FUNCTION example_schema.get_audit_ip_address()
   RETURNS inet AS
 $BODY$
 BEGIN
-  RETURN inet_client_addr();
+  RETURN COALESCE(get_session_variable('audit_ip_address', NULL)::inet, inet_client_addr());
 END;
 $BODY$
-  LANGUAGE 'plpgsql';
+  LANGUAGE 'plpgsql' VOLATILE SECURITY DEFINER
+  COST 100;
+ALTER FUNCTION example_schema.get_audit_ip_address() SET search_path=example_schema, pg_temp;
+REVOKE EXECUTE ON FUNCTION example_schema.get_audit_ip_address() FROM public;
 
 CREATE OR REPLACE FUNCTION example_schema.audit_full()
   RETURNS trigger AS
@@ -290,7 +296,9 @@ BEGIN
   RETURN NEW;
 END;
 $BODY$
-  LANGUAGE 'plpgsql';
+  LANGUAGE 'plpgsql' VOLATILE SECURITY DEFINER
+  COST 100;
+ALTER FUNCTION example_schema.audit_full() SET search_path=example_schema, pg_temp;
 
 CREATE OR REPLACE FUNCTION example_schema.audit_last_modified_only()
   RETURNS trigger AS
@@ -301,7 +309,9 @@ BEGIN
   RETURN NEW;
 END;
 $BODY$
-  LANGUAGE 'plpgsql';
+  LANGUAGE 'plpgsql' VOLATILE SECURITY DEFINER
+  COST 100;
+ALTER FUNCTION example_schema.audit_last_modified_only() SET search_path=example_schema, pg_temp;
 
 CREATE TRIGGER audit_examples_20_audit_full
   BEFORE INSERT OR UPDATE
