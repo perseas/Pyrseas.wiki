@@ -312,18 +312,84 @@ schema example_schema:
 
 > [rhunwicks] End
 
+The *plpgsql* implementation for denormalizations creates a trigger for each table with denormalized columns. The trigger is called *tablename_40_denormalize* (or *alias_40_denormalize*). The trigger is called `BEFORE INSERT OR UPDATE` `FOR EACH ROW` and it executes a function with the same name as the trigger. 
+
+The trigger function calculates the correct value for the column if any of the columns it depends on have changed: 
+
+* for a *copied_from* denormalization: on *UPDATE* these are the referencing columns that are part of the foreign key, and the column itself; on *INSERT* the column is always derived
+* for an *aggregated_from* denormalization: on *UPDATE* these are the columns in this table that are referenced by the foreign key constraint on the referencing table, and the column itself; on *INSERT* the column will always be NULL because there are no rows in the referencing table that reference this row
+* for an *extend* denormalization: on UPDATE* these are the columns referenced by the *extend expression*; on *INSERT* the column is always derived
+
+If the operation is an *UPDATE* and none of the conditions that cause a recalculation are met, then the old value of the column will be used to prevent users from manually overriding denormalized columns.
+
+If a table is the source of a *copied from* denormalization then it will have an additional trigger called *tablename_60_cascade* (or *alias_60_cascade*), with a corresponding function with the same name, that is responsible for making sure that changes to the denormalized columns in the referenced table are cascaded to the referencing table. The trigger is called `AFTER UPDATE` `FOR EACH ROW` and if the any of the denormalized columns have been changed then the function will force an update to the referencing table by setting the value of the denormalized column in that table to NULL.
+
+If a table is the source of a *aggregated from* denormalization then it will have an additional trigger called *tablename_80_aggregate* (or *alias_80_aggregate*), with a corresponding function with the same name, that is responsible for making sure that changes to the denormalized columns in the referencing table are cascaded to the referenced table. The trigger is called `AFTER INSERT OR UPDATE OR DELETE` `FOR EACH ROW` and if the any of the denormalized columns have been changed then the function will force an update to the referenced table by setting the value of the denormalized column in that table to NULL. If one of the referencing columns in the foreign key is changed by an UPDATE then the aggregate in the referenced table will need to be recalculated for both the OLD and NEW values of the foreign key. 
+
+The *copied from* example above:
+
+```sql
+CREATE OR REPLACE FUNCTION example_schema.denorm_examples_denormalize()
+  RETURNS trigger AS
+$BODY$
+BEGIN
+  -- Denormalize parent_other_column via child_parent_fk
+  IF TG_OP = 'INSERT' THEN
+    SELECT 
+    other_column
+    INTO 
+    NEW.parent_other_column
+    FROM example_schema.parent_table
+    WHERE parent_id = NEW.parent_id;
+  ELSIF TG_OP = 'UPDATE' AND (
+      NEW.parent_id IS DISTINCT FROM OLD.parent_id OR 
+      NEW.parent_other_column IS NULL) THEN
+    SELECT 
+    other_column
+    INTO 
+    NEW.parent_other_column
+    FROM example_schema.parent_table
+    WHERE parent_id = NEW.parent_id;
+  ELSE
+    NEW.parent_other_column = OLD.parent_other_column;
+  END IF;
+  RETURN NEW;
+END;
+$BODY$
+  LANGUAGE plpgsql;
+
+CREATE TRIGGER denorm_examples_40_denormalize
+  BEFORE INSERT OR UPDATE
+  ON example_schema.denorm_examples
+  FOR EACH ROW
+  EXECUTE PROCEDURE example_schema.denorm_examples_denormalize();
+
+CREATE OR REPLACE FUNCTION example_schema.parent_table_cascade()
+  RETURNS trigger AS
+$BODY$
+BEGIN
+  -- Force example_schema.denorm_examples to copy the denormalized columns
+  IF TG_OP = 'UPDATE' AND (
+       NEW.other_column IS DISTINCT FROM OLD.other_column
+    ) THEN
+    UPDATE example_schema.denorm_examples SET
+    parent_other_column = NULL
+    WHERE parent_id = NEW.parent_id;
+  END IF;
+  RETURN NULL;
+END;
+$BODY$
+  LANGUAGE plpgsql;
+
+CREATE TRIGGER parent_table_60_cascade
+  AFTER UPDATE
+  ON example_schema.parent_table
+  FOR EACH ROW
+  EXECUTE PROCEDURE example_schema.parent_table_cascade();
+``` 
+
 > [rhunwicks] Start
 
-> I need to add the intermediate yaml and the SQL for these examples.
-
-> The *copied_from* and *aggregated_from* denormalizations are a little bit complicated because you need triggers that fire on both tables:
-
->* Obviously, when a row in the child table with a *copied_from* denormalization is inserted or updated we need to copy the value from the parent row
->* Also, if I change the value of a column in a parent table that is copied to one or more child tables I need to update all the rows in the child table that have a foreign key to the parent row
->* Obviously, when a row in the parent table with an *aggregate_from* denormalization is inserted or updated we need to either recalculate the aggregate, or trust that the old value was correct and use it to replace any change made by the query
->* Also, if I change the value of a column in a child table that is aggregated into a parent table I need to recalculate the aggregate and update the parent row
->* Also, if I change the value of a column in a child table that is part of the foreign key used to create an aggregate in  a parent table I need to recalculate the aggregate and update the parent row
-
-> Finally, I haven't tried this yet in postgresql, but in Oracle you would be setting youself up for the dreaded mutating table error if there are denormalizations going both ways at the same time.
+> I need to add the intermediate yaml and the SQL for the remaining examples.
 
 > [rhunwicks] End
