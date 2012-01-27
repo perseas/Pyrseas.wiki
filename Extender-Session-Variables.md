@@ -80,3 +80,12 @@ SELECT example_schema('example_controller', 'example_action', '10.11.12.134', 'r
 ```
 
 And the correct details will be picked up the the auditing and history functions.
+
+Note that while *dbextend* will use these *plpythonu* functions by default, other approaches to session variables are possible. In the event that a different approach is required *dbextend* suitable functions called *set_session_variable* and *get_session_variable* (together with any specified schema and prefix) can be created and the *dbextend* code will use those instead. Other common approaches include tcl or perl global variables instead of python ones, a temporary table and custom_variable_classes.
+
+For information on various approaches to session variables see:
+http://www.depesz.com/index.php/2009/08/20/getting-session-variables-without-touching-postgresql-conf/
+http://www.pgsql.cz/index.php/PostgreSQL_SQL_Tricks#Any_other_session_variables
+http://www.postgresql.org/docs/8.4/static/runtime-config-custom.html
+http://www.postgresql.org/docs/8.4/static/plperl-global.html
+http://translate.google.pl/translate?prev=hp&hl=pl&js=y&u=http%3A%2F%2Fwww.truesolutions.pl%2Fblog%2Fbenchmark-procedur-w-postgresql&sl=pl&tl=en&history_state0=
