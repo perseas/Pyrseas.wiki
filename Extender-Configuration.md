@@ -31,7 +31,7 @@ If `debug: true` has been set in the configuration, then *dbextend* will include
 
 For example:
 
-```
+```sql
 CREATE OR REPLACE FUNCTION example_schema.parents_xx_cascade()
   RETURNS trigger AS
 $BODY$
@@ -50,7 +50,7 @@ $BODY$
 
 would become:
 
-```
+```sql
 CREATE OR REPLACE FUNCTION example_schema.grandparents_xx_cascade()
   RETURNS trigger AS
 $BODY$
@@ -67,7 +67,7 @@ BEGIN
 END;
 $BODY$
   LANGUAGE plpgsql;
-``` 
+```
 
 [jmafc] This is my initial pyrseas.cfg file:
 
