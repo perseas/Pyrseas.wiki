@@ -6,6 +6,8 @@ Auditing will be better if the database client (i.e. the web application) can ma
 
 Normally a web application will set this information by calling a registration function immediately after connecting to the database.
 
+The implementation of session variables used by [Extender](Extender) relies on *PL/Python* being available. For *Postgresql 9.1*+ installations *dbextend* can generate the `CREATE EXTENSION plpythonu` SQL command necessary to install Python. For earlier versions, the language must be installed manually from the operating system shell using `createlang plpythonu dbname`. *dbextend* will check that *plpythonu* is available and will raise an error if it is not available but functionality requiring session variables has been defined in the yaml file.
+
 The following plpythonu functions are required to implement session variables and will be generated automatically by  *dbextend* when required:
 
 ```sql
