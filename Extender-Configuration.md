@@ -69,31 +69,56 @@ $BODY$
   LANGUAGE plpgsql;
 ```
 
-[jmafc] This is my initial pyrseas.cfg file:
+[jmafc] This is my revised pyrseas.cfg file:
 
 ```yaml
 extender:
+  columns:
+    created_by_ip_addr:
+      not_null: true
+      type: inet
+    column created_by_user:
+      not_null: true
+      type: character varying(63)
+    created_date:
+      default: ('now'::text)::date
+      not_null: true
+      type: date
+    created_timestamp:
+      not_null: true
+      type: timestamp with time zone
+    modified_by_ip_addr:
+      not_null: true
+      type: inet
+    modified_by_user:
+      not_null: true
+      type: character varying(63)
+    modified_timestamp:
+      not_null: true
+      type: timestamp with time zone
+  functions:
+    function aud_dflt:
+      language: plpgsql
+      security_definer: true
+      returns: trigger
+      source: "\nBEGIN\n    NEW.{{modified_by_user}} = CURRENT_USER;\n    NEW.__modified_timestamp__ = CURRENT_TIMESTAMP;\n    RETURN NEW;\n\      END "
   audit_columns default:
-    table __table__:
-      columns:
-      - modified_timestamp:
-          name: modified_timestamp
-          not_null: true
-          type: timestamp with time zone
-      triggers:
-        __table__20_aud_dflt:
+    columns:
+    - modified_by_user
+    - modified_timestamp
+    triggers:
+      "{{table_name}}_20_aud_dflt":
         events:
         - update
         level: row
         procedure: aud_dflt
         timing: before
-    function aud_dflt:
-      language: plpgsql
-      returns: trigger
-      source: "\nBEGIN\n    NEW.__modified_timestamp__ = CURRENT_TIMESTAMP;\n    RETURN NEW;\n\      END "
+  audit_columns created_date_only:
+    columns:
+    - created_date
 ```
 
-The first line is so that the config file can be used for other Pyrseas utilities (e.g., dbappgen).  Each supported feature will follow as *feature_name* default.  User-defined config files can use the same format with a name other than default. We may also provide other standard features such as last_modified_only. Each feature will be followed by template definitions of YAML to be added to the existing schema. In the above example, the string \__table__ will be replaced by the current table name.  I'm amenable to other template syntax for such variables, e.g., Django/Jinja {{ table }}, $table.  In the source code for the function, \__modified_timestamp__ is a stand-in for the name of the column.
+The first line is so that the config file can be used for other Pyrseas utilities (e.g., dbappgen).  Each supported feature will follow as *feature_name* default.  User-defined config files can use the same format with a name other than default. We may also provide other standard features such as last_modified_only. Each feature will be followed by template definitions of YAML to be added to the existing schema. In the above example, the string {{table_name}} will be replaced by the current table name.  In the source code for the function, {{modified_timestamp}} is a stand-in for the name of the column.
 
 In starting to implement the POC version, instead of defining the configuration in a separate pyrseas.cfg file, I defined the configuration in audit.py, as follows:
 
