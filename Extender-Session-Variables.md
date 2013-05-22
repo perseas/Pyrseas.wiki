@@ -22,8 +22,6 @@ $BODY$
 $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
-ALTER FUNCTION aug_set_session_variable(character varying, character varying) OWNER TO schema_owner;
-REVOKE ALL ON FUNCTION aug_get_session_variable(character varying) FROM public;
 
 CREATE OR REPLACE FUNCTION aug_get_session_variable(var_name character varying)
   RETURNS character varying AS
@@ -34,8 +32,6 @@ $BODY$
 $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
-ALTER FUNCTION aug_get_session_variable(character varying) OWNER TO schema_owner;
-REVOKE EXECUTE ON FUNCTION aug_get_session_variable(character varying) FROM public;
 
 CREATE OR REPLACE FUNCTION aug_get_session_variable(var_name character varying, default_value character varying)
   RETURNS character varying AS
@@ -49,11 +45,7 @@ $BODY$
 $BODY$
   LANGUAGE plpgsql VOLATILE
   COST 100;
-ALTER FUNCTION aug_get_session_variable(character varying, character varying) OWNER TO schema_owner;
-REVOKE EXECUTE ON FUNCTION aug_get_session_variable(character varying, character varying) FROM public;
 ```
-
-Note that by default no-one except the schema owner can access these functions. The schema-owner functions, e.g. get_audit_user(), can use them to set and get the required data because they use SECURITY DEFINER privileges. This in turn requires setting the search_path for those functions to avoid an untrusted user replacing one of these functions with a dummy, that they could then run with schema owner privileges.
 
 An example of a function that could be used to register application-level details
 
@@ -69,16 +61,11 @@ BEGIN
   PERFORM aug_set_session_variable('audit_session', sessionid);
 END;
 $BODY$
-  LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+  LANGUAGE plpgsql VOLATILE
   COST 100;
-ALTER FUNCTION aug_set_context(character varying, character varying, character varying, character varying, character varying) SET search_path=example_schema, pg_temp;
-ALTER FUNCTION aug_set_context(character varying, character varying, character varying, character varying, character varying)
-  OWNER TO schema_owner;
-REVOKE EXECUTE ON FUNCTION aug_set_context(character varying, character varying, character varying, character varying, character varying) FROM public;
-GRANT EXECUTE ON FUNCTION aug_set_context(character varying, character varying, character varying, character varying, character varying) TO app_user;
 ```
 
-Then a web application connecting as app_user can call
+Then a web application can call:
 ```
 BEGIN
   PERFORM aug_set_context('example_controller', 'example_action', '10.11.12.134', 'real_name', 'app_session_id');
