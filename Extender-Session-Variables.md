@@ -6,7 +6,7 @@ Auditing will be better if the database client (i.e. the web application) can ma
 
 Normally a web application will set this information by calling a registration function immediately after connecting to the database.
 
-The implementation of session variables used by [Augmenter](Augmenter) relies on a [custom variable class](http://www.postgresql.org/docs/current/static/runtime-config-custom.html) being available. For *Postgresql 9.2*+ installations no additional configuration is necessary. For *Postgresql 9.1* or earlier, `postgresql.conf` must be edited to included `augmenter` in the list of `custom_variable_classes` as described in [Customized Options](www.postgresql.org/docs/9.1/static/runtime-config-custom.html).
+The implementation of session variables used by [Augmenter](Augmenter) relies on a [custom variable class](http://www.postgresql.org/docs/current/static/runtime-config-custom.html) being available. For *Postgresql 9.2*+ installations no additional configuration is necessary. For *Postgresql 9.1* or earlier, `postgresql.conf` must be edited to included `augmenter` in the list of `custom_variable_classes` as described in [Customized Options](http://www.postgresql.org/docs/9.1/static/runtime-config-custom.html).
 
 *dbaugment* will check that the *augmenter* configuration variable is available and will display an appropriate error message if it is not.
 
