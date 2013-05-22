@@ -1,4 +1,4 @@
-[Extender](Extender) will be able to generate various denormalizations that are maintained automatically and cannot be altered by the session user.
+[Augmenter](Augmenter) will be able to generate various denormalizations that are maintained automatically and cannot be altered by the session user.
 
 The denormalizations fall into three categories:
 
@@ -352,7 +352,7 @@ schema example_schema:
 
 > As before you could exclude the *total_value* column from schema.yaml and define the type in the extend.yaml, but I think it should be defined in the schema.yaml for the same reasons I gave for the *copied_from* example.
 
-> We need to decide how you declare the calculation such that dbextend can get the sql correct. Two obvious answers either a delimiter that indicates which tokens in the calculation are column names (as above), or a straight piece of SQL, e.g. `NEW.item_price * NEW.qty`
+> We need to decide how you declare the calculation such that dbaugment can get the sql correct. Two obvious answers either a delimiter that indicates which tokens in the calculation are column names (as above), or a straight piece of SQL, e.g. `NEW.item_price * NEW.qty`
 
 > [rhunwicks] End
 
