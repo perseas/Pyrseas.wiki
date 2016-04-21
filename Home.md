@@ -1,6 +1,6 @@
 Welcome to the Pyrseas wiki!
 
-- [Home](http://pyrseas.org/)
+- [Home](http://pyrseas.projects.pgfoundry.org/)
 
 - [Download](http://pyrseas.readthedocs.org/en/latest/install.html#downloading)
 
