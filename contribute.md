@@ -4,23 +4,27 @@ As you may have gathered if you're reading this on github.com, Pyrseas uses [Git
 
 You can check out the Pyrseas repository with:
 
-`git clone git://github.com/jmafc/Pyrseas.git`
+`git clone git://github.com/perseas/Pyrseas.git`
 
 or
 
-`git clone https://github.com/jmafc/Pyrseas.git`
+`git clone https://github.com/perseas/Pyrseas.git`
 
 ### Browsing the code online ###
 
-You can browse the code by visiting [GitHub](https://github.com/jmafc/Pyrseas).
+You can browse the code by visiting [GitHub](https://github.com/perseas/Pyrseas).
 
 ## Getting Involved ##
 
-For a list of things we're considering for future releases, please visit the [[roadmap]].
+For a list of things we're considering for future releases, please read the following blog posts:
+
+* [Dependency tracking](https://pyrseas.wordpress.com/2016/06/20/the-future-of-pyrseas-part-2/)
+* [Support for approaches other than differencing](https://pyrseas.wordpress.com/2016/06/09/the-future-of-pyrseas-part-1/)
+* [Generation of search and detailed editing screens](https://pyrseas.wordpress.com/2016/06/30/the-future-of-pyrseas-part-3/)
 
 ### Issues ###
 
-To report a bug or request and enhancement, please use the [GitHub issue tracker](https://github.com/jmafc/Pyrseas/issues).
+To report a bug or request and enhancement, please use the [GitHub issue tracker](https://github.com/perseas/Pyrseas/issues).
 
 ### Mailing List ###
 
