@@ -9,4 +9,4 @@ general discussion forum is available at [[http://pgfoundry.org/forum/forum.php?
 
 ### Issue Tracker ###
 
-If you find a bug or want to suggest an enhancement, please use the Github tracker at [[https://github.com/jmafc/Pyrseas/issues]].
+If you find a bug or want to suggest an enhancement, please use the Github tracker at [[https://github.com/perseas/Pyrseas/issues]].
